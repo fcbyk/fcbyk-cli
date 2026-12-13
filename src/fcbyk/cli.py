@@ -6,7 +6,6 @@ from fcbyk.cli_support import (
     version_callback, 
     print_commands,
     paths_callback,
-    init_callback,
     banner
 )
 
@@ -32,15 +31,6 @@ from fcbyk.cli_support import (
     expose_value=False,
     is_eager=True,
     help='Show data directory paths.'
-)
-@click.option(
-    '--init',
-    'do_init',
-    is_flag=True,
-    callback=init_callback,
-    expose_value=False,
-    is_eager=True,
-    help='Reset configuration to defaults.'
 )
 @click.pass_context
 def main(ctx):
