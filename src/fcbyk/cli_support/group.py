@@ -9,7 +9,7 @@ import importlib
 import click
 
 from fcbyk import commands
-from fcbyk.cli_support.callbacks import paths_callback, version_callback
+from fcbyk.cli_support.callbacks import version_callback
 from fcbyk.cli_support.helpers import banner
 from fcbyk.cli_support.help import command_label, resolve_alias
 
@@ -67,14 +67,6 @@ def help_callback(ctx, param, value):
     expose_value=False,
     is_eager=True,
     help='Show version and exit.'
-)
-@click.option(
-    '--paths',
-    is_flag=True,
-    callback=paths_callback,
-    expose_value=False,
-    is_eager=True,
-    help='Show data directory paths.'
 )
 @click.option(
     '-h', '--help',

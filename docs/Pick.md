@@ -9,7 +9,7 @@ Pick 子命令用于开启一个抽奖 server，可用于抽奖、随机选择�
 - 通过 Web 界面进行可视化管理和抽奖
 
 ### 数据存储说明
-- Pick 会将数据持久化到 `~/.fcbyk/data/pick_data.json`
+- Pick 会将数据持久化到 `~/.fcbyk/pick/data.json`
 - 数据结构中包含一个 `items` 列表用于存储候选项
 
 ### 参数说明

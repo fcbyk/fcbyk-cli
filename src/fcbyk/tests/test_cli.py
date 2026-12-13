@@ -68,9 +68,9 @@ def test_render_help_lists_all_commands():
         assert any(line.startswith('  {0} '.format(label)) for line in text.splitlines())
 
 
-@pytest.mark.parametrize('args', [['-v'], ['--paths'], ['-h'], []])
+@pytest.mark.parametrize('args', [['-v'], ['-h'], []])
 def test_info_flags_do_not_import_third_party(args):
-    """-v / --paths / -h / 无参数时不导入 click、flask 等第三方库"""
+    """-v / -h / 无参数时不导入 click、flask 等第三方库"""
     code = (
         "import sys\n"
         "from fcbyk.cli import main\n"

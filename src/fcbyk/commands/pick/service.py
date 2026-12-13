@@ -15,8 +15,8 @@ class PickService:
         self.config_file = config_file
         self.default_config = default_config
 
-        # 兑换码持久化文件：~/.fcbyk/data/pick_redeem_codes.json
-        self.redeem_codes_file = storage.get_path('pick_redeem_codes.json', subdir='data')
+        # 兑换码持久化文件：~/.fcbyk/pick/redeem_codes.json
+        self.redeem_codes_file = storage.get_path('redeem_codes.json', subdir='pick')
 
         # 抽奖限制模式：
         # - 旧逻辑：按 IP 限制（ip_draw_records），每个 IP 只能抽一次

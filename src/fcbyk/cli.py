@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """fcbyk 命令行入口。
 
--v / --paths / -h 以及不带参数的运行都只输出文本，
+-v / -h 以及不带参数的运行都只输出文本，
 这里在导入 click、flask 等依赖之前直接短路处理，
 避免为了一行信息付出上千毫秒的导入开销。
 """
@@ -23,9 +23,6 @@ def _handle_info_flags(argv):
     if flag in ('-v', '--version'):
         from fcbyk.cli_support.callbacks import print_version
         print_version()
-    elif flag == '--paths':
-        from fcbyk.cli_support.callbacks import print_paths
-        print_paths()
     elif flag in ('-h', '--help'):
         from fcbyk.cli_support.help import print_help
         print_help()

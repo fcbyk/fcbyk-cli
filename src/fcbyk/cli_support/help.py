@@ -26,7 +26,6 @@ ALIASES = {
 # 顶层选项，与 cli_support/group.py 中的 click 选项保持一致
 OPTIONS = [
     ("-v, --version", "Show version and exit."),
-    ("--paths", "Show data directory paths."),
     ("-h, --help", "Show this message and exit."),
 ]
 

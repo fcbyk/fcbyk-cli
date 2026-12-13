@@ -10,8 +10,8 @@ from datetime import datetime
 from .service import PickService
 from ...web.app import create_spa
 
-# 持久化数据文件：~/.fcbyk/data/pick_data.json
-config_file = storage.get_path('pick_data.json', subdir='data')
+# 持久化数据文件：~/.fcbyk/pick/data.json
+config_file = storage.get_path('data.json', subdir='pick')
 SERVER_SESSION_ID = str(uuid.uuid4())
 
 default_config = {
