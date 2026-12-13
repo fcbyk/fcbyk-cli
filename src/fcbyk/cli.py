@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import click, random, os
+import click, os
 from fcbyk import commands, defaults
 from fcbyk.utils import storage
 from fcbyk.cli_support import (
@@ -10,11 +10,18 @@ from fcbyk.cli_support import (
 )
 
 
+def help_callback(ctx, param, value):
+    """-h/--help 回调：帮助输出末尾保留一个空行"""
+    if not value or ctx.resilient_parsing:
+        return
+    click.echo(ctx.get_help())
+    click.echo()
+    ctx.exit()
+
+
 @click.group(
-    context_settings=dict(
-        help_option_names=['-h', '--help']
-    ),
-    invoke_without_command=True
+    invoke_without_command=True,
+    add_help_option=False,
 )
 @click.option(
     '--version', '-v', 
@@ -32,6 +39,14 @@ from fcbyk.cli_support import (
     is_eager=True,
     help='Show data directory paths.'
 )
+@click.option(
+    '-h', '--help',
+    is_flag=True,
+    callback=help_callback,
+    expose_value=False,
+    is_eager=True,
+    help='Show this message and exit.'
+)
 @click.pass_context
 def main(ctx):
     # 初始化默认配置
@@ -40,11 +55,10 @@ def main(ctx):
         storage.save_json(config_path, defaults.DEFAULT_CONFIG)
 
     if ctx.invoked_subcommand is None:
-        banner_text = random.choice(banner)
-        
-        click.secho(banner_text, fg="white", dim=True)
+        click.secho(banner, fg="white", dim=True)
         click.echo(ctx.get_help())      # 帮助信息
         print_commands(leading_newline=False, merge_local=True)  # 打印已存脚本，如果有
+        click.echo()
 
 
 # 注册子命令
