@@ -8,7 +8,8 @@ def test_version_command():
     runner = CliRunner()
     result = runner.invoke(main, ['--version'])
     assert result.exit_code == 0
-    assert 'v' in result.output
+    assert 'fcbyk' in result.output
+    assert 'Python' in result.output
 
 
 def test_lansend_command_help():

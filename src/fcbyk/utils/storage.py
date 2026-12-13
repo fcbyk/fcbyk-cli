@@ -27,17 +27,12 @@
     lottery.append({"user": "xxx", "time": 123})
     storage.save_json(path, lottery)
 
-    # 操作统一文件的某个 section
-    aliases = storage.load_section("fcbyk_config.json", "aliases", default={})
-    aliases["ppt"] = "slide"
-    storage.save_section("fcbyk_config.json", "aliases", aliases)
-
 """
 
 import json
 import os
 import tempfile
-from typing import Any, Dict, Optional, TypeVar
+from typing import Any, Optional, TypeVar
 
 # ----------------------------------------
 # 基础路径工具
@@ -141,78 +136,3 @@ def save_json(path: str, data: Any, *, indent: int = 2, ensure_ascii: bool = Fal
     else:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=indent, ensure_ascii=ensure_ascii)
-
-
-# ----------------------------------------
-# JSON section 操作（一个文件多 section）
-# ----------------------------------------
-
-def load_section(filename: str, section: str, *, default: Optional[T] = None, app_name: str = _DEFAULT_APP_NAME) -> T:
-    """读取、补齐并返回 ~/.{app_name}/filename 的 JSON 文件中的某个顶层 section。
-
-    行为:
-    - 如果 section 不存在，则使用 default 创建并写回文件。
-    - 如果 section 已存在且是 dict，则用 default 中的字段补齐缺失项，并写回文件。
-    - 如果 JSON 文件格式错误：抛出异常（保持 strict）。
-    """
-    path = get_path(filename, app_name=app_name)
-    root = load_json(path, default={}, create_if_missing=True, strict=True)
-    assert isinstance(root, dict), "Root of JSON must be an object for section operations"
-
-    section_data = root.get(section)
-    updated = False
-
-    # Section 不存在，用 default 创建
-    if section_data is None:
-        if default is not None:
-            root[section] = default
-            updated = True
-            section_data = default
-    # Section 存在，且 default 和 section 都是 dict，则补齐
-    elif isinstance(section_data, dict) and isinstance(default, dict):
-        for k, v in default.items():
-            if k not in section_data:
-                section_data[k] = v
-                updated = True
-
-    if updated:
-        save_json(path, root)
-
-    return section_data if section_data is not None else default  # type: ignore[return-value]
-
-
-def save_section(filename: str, section: str, data: Any, *, app_name: str = _DEFAULT_APP_NAME) -> None:
-    """写入/覆盖 ~/.{app_name}/filename 中的某个 section (顶层 key)。"""
-    path = get_path(filename, app_name=app_name)
-    root = load_json(path, default={}, create_if_missing=True, strict=True)
-    assert isinstance(root, dict), "Root of JSON must be object"
-    root[section] = data
-    save_json(path, root)
-
-
-# ----------------------------------------
-# 文本文件工具 (简单场景)
-# ----------------------------------------
-
-def read_text(path: str, *, default: Optional[str] = None) -> Optional[str]:
-    _ensure_dir(path)
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            return f.read()
-    except Exception:
-        return default
-
-
-def write_text(path: str, content: str, *, atomic: bool = True) -> None:
-    _ensure_dir(path)
-    if atomic:
-        dir_name = os.path.dirname(path)
-        with tempfile.NamedTemporaryFile("w", delete=False, dir=dir_name, encoding="utf-8") as tf:
-            tf.write(content)
-            temp_name = tf.name
-        os.replace(temp_name, path)
-    else:
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(content)

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-import click, os
-from fcbyk import commands, defaults
-from fcbyk.utils import storage
+import click
+
+from fcbyk import commands
 from fcbyk.cli_support import (
     version_callback, 
-    print_commands,
     paths_callback,
     banner
 )
@@ -49,15 +48,9 @@ def help_callback(ctx, param, value):
 )
 @click.pass_context
 def main(ctx):
-    # 初始化默认配置
-    config_path = storage.get_path(defaults.CONFIG_FILE)
-    if not os.path.exists(config_path):
-        storage.save_json(config_path, defaults.DEFAULT_CONFIG)
-
     if ctx.invoked_subcommand is None:
         click.secho(banner, fg="white", dim=True)
         click.echo(ctx.get_help())      # 帮助信息
-        print_commands(leading_newline=False, merge_local=True)  # 打印已存脚本，如果有
         click.echo()
 
 

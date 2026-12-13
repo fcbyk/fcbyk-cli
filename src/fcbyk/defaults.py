@@ -1,9 +1,3 @@
-"""fcbyk 默认配置定义
-
-该字典的结构与 ~/.fcbyk/fcbyk_config.json 完全一致。
-"""
+"""fcbyk 路径常量"""
 
 CONFIG_FILE = "fcbyk_config.json"
-
-DEFAULT_CONFIG = {
-}
