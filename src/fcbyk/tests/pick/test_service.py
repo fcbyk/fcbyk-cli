@@ -57,6 +57,42 @@ def test_pick_item_empty_items_prints_error(monkeypatch):
     assert any("No items available" in str(x) for x in lines)
 
 
+def test_load_items_missing_file_does_not_write(tmp_path):
+    """文件不存在时只返回默认值，不创建文件或目录"""
+    target = tmp_path / "nested" / "data.json"
+    s = PickService(str(target), {"items": []})
+
+    assert s._load_items_data() == {"items": []}
+    assert not target.exists()
+    assert not target.parent.exists()
+
+
+def test_clear_items_empty_does_not_write(monkeypatch, tmp_path):
+    """清空空列表时不应写盘"""
+    writes = []
+    monkeypatch.setattr(
+        pick_service_mod.storage, "save_json", lambda *a, **k: writes.append(a)
+    )
+
+    s = PickService(str(tmp_path / "data.json"), {"items": []})
+    assert s.clear_items() == 0
+    assert writes == []
+
+
+def test_clear_redeem_codes_empty_does_not_write(monkeypatch, tmp_path):
+    """清空空兑换码时不应写盘"""
+    writes = []
+    monkeypatch.setattr(
+        pick_service_mod.storage, "save_json", lambda *a, **k: writes.append(a)
+    )
+
+    s = PickService(str(tmp_path / "data.json"), {"items": []})
+    monkeypatch.setattr(s, "redeem_codes_file", str(tmp_path / "redeem_codes.json"))
+
+    assert s.clear_redeem_codes_in_storage() == 0
+    assert writes == []
+
+
 def test_pick_item_runs_animation_without_sleep(monkeypatch):
     s = PickService("cfg.json", {"items": []})
 
@@ -72,4 +108,3 @@ def test_pick_item_runs_animation_without_sleep(monkeypatch):
     s.pick_item(["x", "yy"])
     assert any("Random Pick" in str(x) for x in lines)
     assert any("Pick finished" in str(x) for x in lines)
-

@@ -8,7 +8,7 @@
 设计目标：
 1. **简单易用**：子命令只关心读/写 JSON 或文本，不再重复做路径拼接。
 2. **无业务逻辑**：不做 default 补齐、不做 CLI 参数合并，那些交给调用者。
-3. **容错安全**：自动创建目录，写文件采用临时文件+原子替换，尽量避免损坏。
+3. **容错安全**：写入时自动创建目录，写文件采用临时文件+原子替换，尽量避免损坏。
 4. **可扩展**：未来可加 YAML / Pickle / SQLite 等读写函数。
 
 注意：
@@ -49,8 +49,8 @@ def _ensure_dir(path: str) -> None:
 def get_path(filename: str, *, app_name: str = _DEFAULT_APP_NAME, subdir: Optional[str] = None) -> str:
     """返回位于 `~/.{app_name}/[subdir]/filename` 的绝对路径。
 
-    - 若 `subdir` 提供则追加一级子目录（会自动创建）。
-    - **不会**创建文件，只返回路径。
+    - 若 `subdir` 提供则追加一级子目录。
+    - **不会**创建文件或目录（目录在首次写入时创建），只返回路径。
     """
     base = os.path.join(os.path.expanduser("~"), f".{app_name}")
     if subdir:
@@ -69,18 +69,17 @@ def load_json(
     path: str,
     *,
     default: Optional[T] = None,
-    create_if_missing: bool = False,
     strict: bool = True,
 ) -> T:
     """读取 JSON 文件为 Python 对象。
+
+    纯读取操作：文件或目录不存在时只返回默认值，不会写盘。
 
     参数:
         path:
             文件路径。
         default:
             文件不存在时返回的默认值（默认 None）。
-        create_if_missing:
-            当文件不存在且 default 不为 None 时，是否立即写入 default。
         strict:
             是否严格解析：
             - True（默认）：JSON 格式错误会抛出异常（推荐，避免悄悄吞掉数据问题）。
@@ -89,11 +88,7 @@ def load_json(
     返回:
         解析得到的数据（或 default）。
     """
-    _ensure_dir(path)
-
     if not os.path.exists(path):
-        if create_if_missing and default is not None:
-            save_json(path, default)
         return default  # type: ignore[return-value]
 
     with open(path, "r", encoding="utf-8") as f:

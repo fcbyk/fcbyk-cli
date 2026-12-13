@@ -7,11 +7,19 @@ pick_controller = importlib.import_module("fcbyk.commands.pick.controller")
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client(monkeypatch, tmp_path):
     # 隔离全局状态（controller 模块是全局单例 app/service）
     pick_controller.files_mode_root = None
     pick_controller.ADMIN_PASSWORD = None
     pick_controller.service.reset_state()
+
+    # 持久化路径重定向到临时目录，避免测试污染真实用户目录
+    monkeypatch.setattr(pick_controller, "config_file", str(tmp_path / "data.json"))
+    monkeypatch.setattr(
+        pick_controller.service,
+        "redeem_codes_file",
+        str(tmp_path / "redeem_codes.json"),
+    )
 
     pick_controller.app.config["TESTING"] = True
     with pick_controller.app.test_client() as c:
@@ -208,3 +216,12 @@ def test_admin_login_and_codes_add(client, monkeypatch):
         json={"code": "ABCD"},
     )
     assert r3.status_code == 200
+
+
+def test_read_endpoints_do_not_write(client, tmp_path):
+    """只读接口在没有数据时不应写盘"""
+    assert client.get("/api/items").status_code == 200
+    assert client.post("/api/pick").status_code == 400
+
+    assert not (tmp_path / "data.json").exists()
+    assert not (tmp_path / "redeem_codes.json").exists()

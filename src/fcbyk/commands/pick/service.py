@@ -61,7 +61,6 @@ class PickService:
         data = storage.load_json(
             self.redeem_codes_file,
             default={'codes': {}},
-            create_if_missing=True,
             strict=False,
         )
         if not isinstance(data, dict):
@@ -162,8 +161,9 @@ class PickService:
         data = self._load_redeem_codes_data()
         codes = data.get('codes', {})
         n = len(codes) if isinstance(codes, dict) else 0
-        data['codes'] = {}
-        self._save_redeem_codes_data(data)
+        if n > 0:
+            data['codes'] = {}
+            self._save_redeem_codes_data(data)
         return n
 
     def reset_redeem_code_unused_in_storage(self, code: str) -> Optional[bool]:
@@ -274,7 +274,8 @@ class PickService:
             codes[code] = {'used': False}
 
         data['codes'] = codes
-        self._save_redeem_codes_data(data)
+        if new_codes:
+            self._save_redeem_codes_data(data)
 
         # 同步内存态（本次 server 会话立刻可用）
         for c in new_codes:
@@ -307,7 +308,6 @@ class PickService:
         data = storage.load_json(
             self.config_file,
             default=self.default_config or {'items': []},
-            create_if_missing=True,
             strict=False,
         )
         if not isinstance(data, dict):
@@ -401,22 +401,25 @@ class PickService:
 
     def clear_items(self) -> int:
         """清空列表
-        
+
         Returns:
             int: 清空前的元素数量
         """
         data = self._load_items_data()
         count = len(data.get('items', []))
-        data['items'] = []
-        self._save_items_data(data)
+        if count > 0:
+            data['items'] = []
+            self._save_items_data(data)
         return count
 
     def update_items(self, items: List[str]) -> None:
         """更新整个列表
-        
+
         Args:
             items: 新的元素列表
         """
         data = self._load_items_data()
-        data['items'] = [item.strip() for item in items if item and item.strip()]
-        self._save_items_data(data)
+        new_items = [item.strip() for item in items if item and item.strip()]
+        if new_items != data.get('items', []):
+            data['items'] = new_items
+            self._save_items_data(data)

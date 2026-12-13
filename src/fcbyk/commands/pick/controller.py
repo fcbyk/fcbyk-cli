@@ -52,7 +52,7 @@ def api_info():
 def api_items():
     """返回当前配置中的抽奖项"""
     # 配置文件格式错误时，不直接让服务崩溃，回退到空列表
-    data = storage.load_json(config_file, default=default_config, create_if_missing=True, strict=False)
+    data = storage.load_json(config_file, default=default_config, strict=False)
     if not isinstance(data, dict):
         data = default_config
     items = data.get('items', [])
@@ -323,7 +323,7 @@ def download_file(filename):
 @app.route('/api/pick', methods=['POST'])
 def api_pick_item():
     """从配置列表中随机抽取一项"""
-    data = storage.load_json(config_file, default=default_config, create_if_missing=True, strict=False)
+    data = storage.load_json(config_file, default=default_config, strict=False)
     if not isinstance(data, dict):
         data = default_config
     items = data.get('items', [])
@@ -604,17 +604,8 @@ def start_web_server(
 
     service.reset_state()
 
-    # 加载持久化兑换码（所有模式都支持）
+    # 加载持久化兑换码（所有模式都支持）；没有文件时按 IP 限制模式运行，不主动写盘
     service.redeem_codes = service.load_redeem_codes_from_storage()
-    
-    # files 模式下，如果兑换码为空，自动生成 5 个
-    if files_mode_root and not service.redeem_codes:
-        try:
-            new_codes = service.generate_and_add_redeem_codes_to_storage(5)
-            if new_codes:
-                click.echo(" Auto-generated %d redeem codes: %s" % (len(new_codes), ", ".join(new_codes)))
-        except Exception:
-            pass
 
     # 获取本机 IP 地址（使用 network 工具）
     private_networks = get_private_networks()
