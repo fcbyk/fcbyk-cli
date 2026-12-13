@@ -1,3 +1,32 @@
+## v0.5.0 (2026-12-13)
+
+### Bug Fixes
+
+- **lansend**: 修复路径校验的同前缀目录绕过
+
+### Chores
+
+- **cli**: 简化版本输出
+- **cli**: 移除 byk 简写命令
+
+### Features
+
+- **pick**: 新增 --paths 查看持久化路径
+- **cli**: lansend/pick/slide 支持 -h 短选项查看帮助
+
+### Performance
+
+- **pick**: 非必要不写盘
+- **cli**: 信息类选项不再导入重依赖，子命令改为懒加载
+
+### Refactor
+
+- **cli**: 移除 --paths 并将 pick 持久化迁移到 ~/.fcbyk/pick/
+- **cli**: 移除 --init 选项
+- **cli**: 移除 alias 子命令与别名支持
+- **cli**: 移除 ai 子命令及相关配置
+- **cli**: 移除 servers 子命令与后台运行支持
+
 ## v0.4.1 (2026-04-20)
 
 ### 变更
