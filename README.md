@@ -1,8 +1,7 @@
 > [!WARNING]
-> This repository has been **deprecated** and is no longer maintained.  
-> The project has been refactored and renamed to **bykcli**.  
->  
-> 👉 Please migrate to the new project.
+> This repository has been **deprecated** and is no longer maintained or updated. 
+> 
+> The code remains available for reference, but no further fixes, features, or releases are planned.
 
 ## 简介
 

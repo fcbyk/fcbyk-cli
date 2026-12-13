@@ -1,13 +1,4 @@
-## v0.4.1 (Final Release) (2026-04-20)
-
-> [!WARNING]
-> This is the **final release** of fcbyk-cli.  
-> This project is no longer maintained.  
->  
-> 👉 Please migrate to **bykcli**.
->
-> This release marks the end of development.  
-> The project has been refactored and continued as bykcli.
+## v0.4.1 (2026-04-20)
 
 ### 变更
 - 移除 CLI 中的 `--uninstall` / `-uni` 选项
