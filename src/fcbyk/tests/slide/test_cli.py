@@ -6,9 +6,11 @@ def test_slide_help():
     from fcbyk.cli_support.group import cli
 
     runner = CliRunner()
-    r = runner.invoke(cli, ["slide", "--help"])
-    assert r.exit_code == 0
-    assert "PPT remote control" in r.output.lower() or "ppt" in r.output.lower()
+    for flag in ["--help", "-h"]:
+        r = runner.invoke(cli, ["slide", flag])
+        assert r.exit_code == 0
+        assert "PPT remote control" in r.output.lower() or "ppt" in r.output.lower()
+        assert "Show this message and exit." in r.output
 
 
 def test_slide_cli_uses_localhost_when_no_network(monkeypatch):

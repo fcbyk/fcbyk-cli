@@ -11,7 +11,10 @@ from .controller import start_web_server
 from .service import LansendConfig, LansendService
 
 
-@click.command(help=command_summary("lansend"))
+@click.command(
+    help=command_summary("lansend"),
+    context_settings=dict(help_option_names=["-h", "--help"]),
+)
 @click.option("-p", "--port", default=80, help="Web server port (default: 80)")
 @click.option("-d", "--directory", default=".", help="Directory to share (default: current directory)")
 @click.option(

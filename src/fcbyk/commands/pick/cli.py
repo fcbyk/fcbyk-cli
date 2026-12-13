@@ -5,7 +5,11 @@ from fcbyk.cli_support.help import command_summary
 
 from .controller import start_web_server
 
-@click.command(name='pick', help=command_summary('pick'))
+@click.command(
+    name='pick',
+    help=command_summary('pick'),
+    context_settings=dict(help_option_names=['-h', '--help']),
+)
 @click.option('--port', '-p', default=80, show_default=True, type=int, help='Port for web mode')
 @click.option('--no-browser', is_flag=True, help='Do not auto-open browser in web mode')
 @click.option('--files','-f', type=click.Path(exists=True, dir_okay=True, file_okay=True, readable=True, resolve_path=True), help='Start web file picker with given file')

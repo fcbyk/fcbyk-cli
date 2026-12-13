@@ -5,8 +5,12 @@ def test_pick_help():
     from click.testing import CliRunner
     from fcbyk.cli_support.group import cli
 
-    r = CliRunner().invoke(cli, ["pick", "--help"])
-    assert r.exit_code == 0
+    runner = CliRunner()
+    for flag in ["--help", "-h"]:
+        r = runner.invoke(cli, ["pick", flag])
+        assert r.exit_code == 0
+        assert "Usage:" in r.output
+        assert "Show this message and exit." in r.output
 
 
 def test_pick_default_starts_web(monkeypatch):

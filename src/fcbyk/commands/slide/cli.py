@@ -14,7 +14,11 @@ from .controller import create_slide_app
 from fcbyk.cli_support.output import echo_network_urls, copy_to_clipboard
 
 
-@click.command(name="slide", help=command_summary("slide"))
+@click.command(
+    name="slide",
+    help=command_summary("slide"),
+    context_settings=dict(help_option_names=["-h", "--help"]),
+)
 @click.option(
     "-p",
     "--port",
