@@ -1,7 +1,3 @@
-import os
-
-import pytest
-
 from fcbyk.web.app import create_spa
 
 
@@ -36,13 +32,4 @@ def test_create_spa_page_routes(monkeypatch, tmp_path):
     client = app.test_client()
     assert client.get("/a").status_code == 200
     assert client.get("/b/c").status_code == 200
-
-
-def test_create_spa_attaches_cli_data(tmp_path):
-    dist = tmp_path / "dist"
-    dist.mkdir()
-    (dist / "slide.html").write_text("<html>ok</html>", encoding="utf-8")
-
-    app = create_spa("slide.html", root=str(dist), cli_data={"x": 1})
-    assert app.cli_data == {"x": 1}
 

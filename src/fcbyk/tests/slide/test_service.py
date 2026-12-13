@@ -1,7 +1,5 @@
 import importlib
 
-import pytest
-
 slide_service = importlib.import_module("fcbyk.commands.slide.service")
 SlideService = slide_service.SlideService
 

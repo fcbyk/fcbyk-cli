@@ -47,3 +47,19 @@ jobs:
       - name: Run tests with coverage
         run: |
           pytest --cov=fcbyk --cov-report=xml
+
+  compat-py36:
+    # GitHub Actions 已不再提供 Python 3.6 运行时，这里用静态分析守住 3.6 兼容性。
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+
+      - name: Check Python 3.6 compatibility
+        run: |
+          python -m pip install "vermin==1.9.2"
+          vermin --target=3.6- --violations --no-tips src/fcbyk

@@ -1,11 +1,8 @@
 
-import click
 import random
-import os
-from typing import Iterable, Dict, Set, List, Optional
+from typing import Dict, Set, List, Optional
 
 from fcbyk.utils import storage, files, common
-from fcbyk.cli_support import output
 
 # 持久化文件路径：~/.fcbyk/pick/
 PICK_DATA_FILE = storage.get_path('data.json', subdir='pick')
@@ -49,13 +46,6 @@ class PickService:
     def pick_random_item(self, items: List[str]) -> str:
         """从列表中随机选择一个元素"""
         return random.choice(items)
-
-    def generate_redeem_codes(self, count: int, length: int = 4) -> Iterable[str]:
-        """生成若干个随机兑换码（字母数字混合，大写）"""
-        codes = set()
-        while len(codes) < count:
-            codes.add(common.generate_random_string(length))
-        return sorted(codes)
 
     def _load_redeem_codes_data(self) -> Dict:
         data = storage.load_json(
@@ -282,24 +272,6 @@ class PickService:
             self.redeem_codes[c] = False
 
         return new_codes
-
-    def pick_item(self, items: List[str]):
-        """执行抽奖动画"""
-        if not items:
-            click.echo("Error: No items available. Please use --add to add items first")
-            return
-
-        click.echo("=== Random Pick ===")
-        click.echo("Spinning...")
-
-        max_length = max(len(f"Current pointer: {item}") for item in items) if items else 0
-
-        # 三个阶段：快速 -> 中速 -> 慢速
-        output.show_spinning_animation(items, random.randint(100, 200), 0.05, max_length=max_length)
-        output.show_spinning_animation(items, random.randint(20, 40), 0.3, max_length=max_length)
-        output.show_spinning_animation(items, random.randint(3, 10), 0.7, max_length=max_length)
-
-        click.echo("\nPick finished!")
 
     def _load_items_data(self) -> Dict:
         """加载物品列表数据"""

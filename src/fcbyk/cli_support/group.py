@@ -4,8 +4,6 @@
 才会加载它对应的 controller / service（flask、socketio 等）。
 """
 
-import importlib
-
 import click
 
 from fcbyk import commands

@@ -16,7 +16,7 @@ def get_version():
         return __version__
 
     try:
-        from importlib import metadata
+        from importlib import metadata  # novermin: 3.8+，3.6 走下方 pkg_resources 回退
         return metadata.version("fcbyk-cli")
     except Exception:
         pass

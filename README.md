@@ -21,9 +21,9 @@
 
 ## 已有功能 (子命令)
 
-- [`lansend`](https://github.com/fcbyk/fcbyk-cli/blob/main/docs/LANSend.md)：在指定端口开启 `http服务器`，用于局域网内共享文件
+- [`lansend`](https://github.com/fcbyk/fcbyk-cli/blob/main/docs/LANSend.md)：在指定端口开启 `http服务器`，用于局域网内共享文件（简写 `ls`）
 - [`pick`](https://github.com/fcbyk/fcbyk-cli/blob/main/docs/Pick.md)：随机抽取一个元素（可用于抽奖、随机选择等）
-- [`slide`](https://github.com/fcbyk/fcbyk-cli/blob/main/docs/Slide.md)：同一局域网内，手机控制电脑PTT翻页
+- [`slide`](https://github.com/fcbyk/fcbyk-cli/blob/main/docs/Slide.md)：同一局域网内，手机控制电脑 PPT 翻页（简写 `ppt`）
 
 ## 快速开始
 
@@ -37,4 +37,6 @@ pip install fcbyk-cli
 
 ```bash
 fcbyk
+# 或
+fcbyk -h
 ```

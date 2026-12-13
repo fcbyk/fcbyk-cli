@@ -1,7 +1,5 @@
 import importlib
 
-import pytest
-
 
 def test_api_directory_when_no_shared_dir_returns_error():
     # 用真实 LansendService，但让 ensure_shared_directory 抛错

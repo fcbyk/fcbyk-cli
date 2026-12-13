@@ -12,14 +12,12 @@ def create_spa(
     entry_html: str,
     root: str = "dist",
     page=None,
-    cli_data=None,
 ) -> Flask:
     """
     Args:
         entry_html: SPA 入口文件，如 slide.html
         root: 静态文件根目录，默认 dist
         page: 前端路由列表
-        cli_data: 附加到 app 的 CLI 数据
     Returns:
         Flask: 已配置的 Flask 应用实例
     """
@@ -54,8 +52,5 @@ def create_spa(
             # 保证每个路由的 endpoint 唯一
             endpoint = f"page_{url.strip('/').replace('/', '_') or 'root'}"
             app.add_url_rule(url, endpoint, view)
-
-    if cli_data:
-        app.cli_data = cli_data
 
     return app

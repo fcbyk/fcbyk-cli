@@ -56,9 +56,9 @@ def slide(port, no_browser):
     local_ip = private_networks[0]["ips"][0]
         
     # 显示启动信息
-    click.echo(f" PPT Remote Control Server")
+    click.echo(" PPT Remote Control Server")
     echo_network_urls(private_networks, port, include_virtual=True)
-    click.echo(f" Open the URL above on your mobile device to control")
+    click.echo(" Open the URL above on your mobile device to control")
 
     # 复制 URL 到剪贴板
     copy_to_clipboard(f"http://{local_ip}:{port}")
