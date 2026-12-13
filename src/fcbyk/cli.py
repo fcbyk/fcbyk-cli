@@ -2,10 +2,8 @@
 import click, random, os
 from fcbyk import commands, defaults
 from fcbyk.utils import storage
-from fcbyk.commands.alias import AliasedGroup
 from fcbyk.cli_support import (
     version_callback, 
-    print_aliases, 
     print_commands,
     paths_callback,
     init_callback,
@@ -14,7 +12,6 @@ from fcbyk.cli_support import (
 
 
 @click.group(
-    cls=AliasedGroup,
     context_settings=dict(
         help_option_names=['-h', '--help']
     ),
@@ -57,7 +54,6 @@ def main(ctx):
         
         click.secho(banner_text, fg="white", dim=True)
         click.echo(ctx.get_help())      # 帮助信息
-        print_aliases()                 # 打印别名，如果有
         print_commands(leading_newline=False, merge_local=True)  # 打印已存脚本，如果有
 
 

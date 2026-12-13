@@ -61,31 +61,6 @@ def version_callback(ctx, param, value):
     ctx.exit()
 
 
-def print_aliases(show_empty=False, leading_newline=True):
-    """打印别名列表"""
-    try:
-        from fcbyk.commands.alias import read_aliases
-        aliases = read_aliases()
-        if aliases:
-            if leading_newline:
-                click.echo()
-            click.echo("Aliases:")
-            items = list(aliases.items())
-            max_name_len = max(len(str(name)) for name, _ in items)
-            for alias_name, command_parts in items:
-                if isinstance(command_parts, list):
-                    cmd_str = " ".join(command_parts)
-                else:
-                    cmd_str = str(command_parts)
-                padding = " " * (max_name_len - len(str(alias_name)) + 2)
-                click.echo(f"  {alias_name}{padding}->  {cmd_str}")
-            click.echo()
-        elif show_empty:
-            click.echo("No aliases configured.")
-    except Exception:
-        pass
-
-
 def print_commands(show_empty=False, leading_newline=True, merge_local=False):
     """打印已保存的命令脚本列表"""
     try:

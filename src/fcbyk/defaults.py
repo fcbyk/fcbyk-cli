@@ -6,8 +6,4 @@
 CONFIG_FILE = "fcbyk_config.json"
 
 DEFAULT_CONFIG = {
-    "aliases": {
-        "ls": ["lansend"],
-        "ppt": ["slide"],
-   } 
 }
