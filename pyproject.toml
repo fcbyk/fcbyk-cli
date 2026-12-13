@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=40", "wheel"]
+requires = ["setuptools>=46.4", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.pytest.ini_options]
@@ -14,7 +14,7 @@ tag_format = "v$version"
 changelog_file = "CHANGELOG.md"
 bump_message = "release: v$new_version"
 version_files = [
-    "setup.cfg:version =",
+    "src/fcbyk/__init__.py:__version__",
     "pyproject.toml:version ="
 ]
 

@@ -1,10 +1,11 @@
 import click
 
 from fcbyk.cli_support.guard import check_port
+from fcbyk.cli_support.help import command_summary
 
 from .controller import start_web_server
 
-@click.command(name='pick', help='Start web picker server')
+@click.command(name='pick', help=command_summary('pick'))
 @click.option('--port', '-p', default=80, show_default=True, type=int, help='Port for web mode')
 @click.option('--no-browser', is_flag=True, help='Do not auto-open browser in web mode')
 @click.option('--files','-f', type=click.Path(exists=True, dir_okay=True, file_okay=True, readable=True, resolve_path=True), help='Start web file picker with given file')

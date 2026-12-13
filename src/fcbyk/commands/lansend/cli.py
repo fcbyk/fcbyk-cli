@@ -3,6 +3,7 @@ lansend 命令行接口模块 (局域网内共享文件)
 """
 
 import os, webbrowser, click
+from fcbyk.cli_support.help import command_summary
 from fcbyk.cli_support.output import echo_network_urls, copy_to_clipboard
 from fcbyk.cli_support.guard import check_port
 from fcbyk.utils.network import get_private_networks
@@ -10,7 +11,7 @@ from .controller import start_web_server
 from .service import LansendConfig, LansendService
 
 
-@click.command(help="Start a local web server for sharing files over LAN")
+@click.command(help=command_summary("lansend"))
 @click.option("-p", "--port", default=80, help="Web server port (default: 80)")
 @click.option("-d", "--directory", default=".", help="Directory to share (default: current directory)")
 @click.option(

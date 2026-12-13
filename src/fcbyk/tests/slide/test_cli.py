@@ -3,10 +3,10 @@ import importlib
 
 def test_slide_help():
     from click.testing import CliRunner
-    from fcbyk.cli import main
+    from fcbyk.cli_support.group import cli
 
     runner = CliRunner()
-    r = runner.invoke(main, ["slide", "--help"])
+    r = runner.invoke(cli, ["slide", "--help"])
     assert r.exit_code == 0
     assert "PPT remote control" in r.output.lower() or "ppt" in r.output.lower()
 

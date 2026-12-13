@@ -1,62 +1,49 @@
 #!/usr/bin/env python3
-import click
+"""fcbyk 命令行入口。
 
-from fcbyk import commands
-from fcbyk.cli_support import (
-    version_callback, 
-    paths_callback,
-    banner
-)
+-v / --paths / -h 以及不带参数的运行都只输出文本，
+这里在导入 click、flask 等依赖之前直接短路处理，
+避免为了一行信息付出上千毫秒的导入开销。
+"""
+
+import sys
 
 
-def help_callback(ctx, param, value):
-    """-h/--help 回调：帮助输出末尾保留一个空行"""
-    if not value or ctx.resilient_parsing:
+def _handle_info_flags(argv):
+    """处理只打印信息的顶层选项，已处理返回 True"""
+    if not argv:
+        from fcbyk.cli_support.help import print_banner_and_help
+        print_banner_and_help()
+        return True
+
+    if len(argv) != 1:
+        return False
+
+    flag = argv[0]
+    if flag in ('-v', '--version'):
+        from fcbyk.cli_support.callbacks import print_version
+        print_version()
+    elif flag == '--paths':
+        from fcbyk.cli_support.callbacks import print_paths
+        print_paths()
+    elif flag in ('-h', '--help'):
+        from fcbyk.cli_support.help import print_help
+        print_help()
+    else:
+        return False
+
+    return True
+
+
+def main(argv=None):
+    """控制台脚本入口"""
+    argv = sys.argv[1:] if argv is None else list(argv)
+
+    if _handle_info_flags(argv):
         return
-    click.echo(ctx.get_help())
-    click.echo()
-    ctx.exit()
 
-
-@click.group(
-    invoke_without_command=True,
-    add_help_option=False,
-)
-@click.option(
-    '--version', '-v', 
-    is_flag=True, 
-    callback=version_callback, 
-    expose_value=False, 
-    is_eager=True, 
-    help='Show version and exit.'
-)
-@click.option(
-    '--paths',
-    is_flag=True,
-    callback=paths_callback,
-    expose_value=False,
-    is_eager=True,
-    help='Show data directory paths.'
-)
-@click.option(
-    '-h', '--help',
-    is_flag=True,
-    callback=help_callback,
-    expose_value=False,
-    is_eager=True,
-    help='Show this message and exit.'
-)
-@click.pass_context
-def main(ctx):
-    if ctx.invoked_subcommand is None:
-        click.secho(banner, fg="white", dim=True)
-        click.echo(ctx.get_help())      # 帮助信息
-        click.echo()
-
-
-# 注册子命令
-for cmd_name in commands.__all__:
-    main.add_command(getattr(commands, cmd_name))
+    from fcbyk.cli_support.group import cli
+    cli.main(args=argv)
 
 
 if __name__ == "__main__":
