@@ -8,7 +8,7 @@ from click.testing import CliRunner
 
 from fcbyk import commands
 from fcbyk.cli_support.group import cli
-from fcbyk.cli_support.help import COMMANDS, OPTIONS, render_help
+from fcbyk.cli_support.help import ALIASES, COMMANDS, OPTIONS, command_label, render_help
 
 
 def test_version_command():
@@ -24,6 +24,15 @@ def test_lansend_command_help():
     result = runner.invoke(cli, ['lansend', '--help'])
     assert result.exit_code == 0
     assert 'Start a local web server for sharing files over LAN' in result.output
+
+
+def test_command_alias_dispatch():
+    """简写 ls / ppt 分别等价于 lansend / slide"""
+    runner = CliRunner()
+    for alias, option in [('ls', '--chat'), ('ppt', '--no-browser')]:
+        result = runner.invoke(cli, [alias, '-h'])
+        assert result.exit_code == 0
+        assert option in result.output
 
 
 def test_help_spec_matches_click_definitions():
@@ -47,13 +56,16 @@ def test_help_spec_matches_click_definitions():
         command = cli.get_command(ctx, name)
         assert command is not None
         assert command.help == summary
+        for alias in ALIASES.get(name, ()):
+            assert cli.get_command(ctx, alias) is command
 
 
 def test_render_help_lists_all_commands():
     text = render_help('fcbyk')
     assert text.startswith('Usage: fcbyk [OPTIONS] COMMAND [ARGS]...')
     for name in commands.__all__:
-        assert any(line.startswith('  {0} '.format(name)) for line in text.splitlines())
+        label = command_label(name)
+        assert any(line.startswith('  {0} '.format(label)) for line in text.splitlines())
 
 
 @pytest.mark.parametrize('args', [['-v'], ['--paths'], ['-h'], []])

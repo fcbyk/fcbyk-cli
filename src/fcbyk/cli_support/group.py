@@ -11,6 +11,7 @@ import click
 from fcbyk import commands
 from fcbyk.cli_support.callbacks import paths_callback, version_callback
 from fcbyk.cli_support.helpers import banner
+from fcbyk.cli_support.help import command_label, resolve_alias
 
 
 class LazyGroup(click.Group):
@@ -20,12 +21,29 @@ class LazyGroup(click.Group):
         return sorted(commands.__all__)
 
     def get_command(self, ctx, cmd_name):
+        cmd_name = resolve_alias(cmd_name)
         command = click.Group.get_command(self, ctx, cmd_name)
         if command is not None:
             return command
         if cmd_name not in commands.__all__:
             return None
         return commands.load_command(cmd_name)
+
+    def format_commands(self, ctx, formatter):
+        """命令列表按 “名称, 简写” 的 cargo 风格展示"""
+        rows = []
+        for name in self.list_commands(ctx):
+            command = self.get_command(ctx, name)
+            if command is None or command.hidden:
+                continue
+            rows.append((command_label(name), command))
+        if not rows:
+            return
+        limit = formatter.width - 6 - max(len(label) for label, _ in rows)
+        with formatter.section("Commands"):
+            formatter.write_dl(
+                [(label, command.get_short_help_str(limit)) for label, command in rows]
+            )
 
 
 def help_callback(ctx, param, value):

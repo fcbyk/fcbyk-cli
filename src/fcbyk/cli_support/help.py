@@ -17,6 +17,12 @@ COMMANDS = [
     ("slide", "Start PPT remote control server, control slides via mobile web page"),
 ]
 
+# 子命令简写（别名），帮助中与完整名称一起展示，如 "lansend, ls"
+ALIASES = {
+    "lansend": ("ls",),
+    "slide": ("ppt",),
+}
+
 # 顶层选项，与 cli_support/group.py 中的 click 选项保持一致
 OPTIONS = [
     ("-v, --version", "Show version and exit."),
@@ -35,6 +41,19 @@ def command_summary(name):
         if cmd_name == name:
             return summary
     raise KeyError(name)
+
+
+def command_label(name):
+    """返回帮助中展示的命令名，如 ``lansend, ls``"""
+    return ", ".join((name,) + ALIASES.get(name, ()))
+
+
+def resolve_alias(name):
+    """把简写解析成规范的子命令名，不是简写时原样返回"""
+    for canonical, aliases in ALIASES.items():
+        if name in aliases:
+            return canonical
+    return name
 
 
 def short_help(text, limit=45):
@@ -93,12 +112,13 @@ def render_help(prog_name=None):
         lines.append("  {0}{1}  {2}".format(option, " " * (width - len(option)), text))
 
     lines.extend(["", "Commands:"])
-    width = max(len(name) for name, _ in COMMANDS)
+    labels = [(command_label(name), summary) for name, summary in COMMANDS]
+    width = max(len(label) for label, _ in labels)
     limit = _HELP_WIDTH - _COMMAND_LIST_INDENT - width
-    for name, summary in COMMANDS:
+    for label, summary in labels:
         lines.append(
             "  {0}{1}  {2}".format(
-                name, " " * (width - len(name)), short_help(summary, limit)
+                label, " " * (width - len(label)), short_help(summary, limit)
             )
         )
 
