@@ -66,6 +66,40 @@ def test_abs_target_dir(lansend_service, temp_dir):
         lansend_service.abs_target_dir("../outside")
 
 
+def test_abs_target_dir_rejects_sibling_prefix(temp_dir):
+    """同前缀的兄弟目录不能被当作共享目录内部路径"""
+    base = os.path.join(temp_dir, "share")
+    sibling = os.path.join(temp_dir, "share-evil")
+    os.makedirs(base, exist_ok=True)
+    os.makedirs(sibling, exist_ok=True)
+
+    service = LansendService(LansendConfig(shared_directory=base))
+
+    # 共享目录本身仍然允许
+    assert service.abs_target_dir("") == base
+
+    with pytest.raises(PermissionError):
+        service.abs_target_dir("../share-evil")
+
+
+def test_resolve_file_path_rejects_sibling_prefix(temp_dir):
+    """同前缀目录下的文件不能被 resolve 到共享目录之外"""
+    base = os.path.join(temp_dir, "share")
+    sibling = os.path.join(temp_dir, "share-evil")
+    os.makedirs(base, exist_ok=True)
+    os.makedirs(sibling, exist_ok=True)
+    with open(os.path.join(sibling, "secret.txt"), "w") as f:
+        f.write("secret")
+
+    service = LansendService(LansendConfig(shared_directory=base))
+
+    with pytest.raises(PermissionError):
+        service.resolve_file_path("../share-evil/secret.txt")
+
+    # 共享目录内的正常路径不受影响
+    assert service.resolve_file_path("ok.txt") == os.path.join(base, "ok.txt")
+
+
 def test_file_upload(client, temp_dir):
     # 测试文件上传（Flask test_client: 文件需放在 data 里，value 为 (fileobj, filename)）
     test_file_content = b"test upload content"

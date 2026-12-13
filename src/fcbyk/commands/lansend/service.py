@@ -6,6 +6,21 @@ from typing import Any, Dict, List, Optional
 from fcbyk.utils import files
 
 
+def _is_within_directory(base: str, path: str) -> bool:
+    """判断 path 是否位于 base 目录内（含 base 本身）。
+
+    使用 os.path.commonpath 而不是 startswith，避免 C:\\share 与 C:\\share2
+    这类同前缀目录绕过检查。
+    """
+    base_abs = os.path.abspath(base)
+    path_abs = os.path.abspath(path)
+    try:
+        return os.path.commonpath([base_abs, path_abs]) == base_abs
+    except ValueError:
+        # Windows 下不同盘符无法比较，视为越界
+        return False
+
+
 @dataclass
 class LansendConfig:
     shared_directory: Optional[str] = None
@@ -76,9 +91,8 @@ class LansendService:
         base = self.ensure_shared_directory()
         rel_path = (rel_path or "").strip("/")
         target_dir = os.path.abspath(os.path.join(base, rel_path))
-        base_abs = os.path.abspath(base)
-        # 安全检查：确保目标目录在共享目录内，防止路径遍历攻击
-        if not target_dir.startswith(base_abs):
+        # 安全检查：确保目标目录在共享目录内，防止路径遍历与同前缀目录绕过
+        if not _is_within_directory(base, target_dir):
             raise PermissionError("invalid path")
         return target_dir
 
@@ -142,8 +156,8 @@ class LansendService:
         base = self.ensure_shared_directory()
         normalized_path = (filename or "").replace("/", os.sep)
         file_path = os.path.abspath(os.path.join(base, normalized_path))
-        # 安全检查：确保文件路径在共享目录内，防止路径遍历攻击
-        if not file_path.startswith(os.path.abspath(base)):
+        # 安全检查：确保文件路径在共享目录内，防止路径遍历与同前缀目录绕过
+        if not _is_within_directory(base, file_path):
             raise PermissionError("Invalid path")
         return file_path
 
