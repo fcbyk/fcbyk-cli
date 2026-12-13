@@ -4,7 +4,6 @@ slide 命令行接口模块
 """
 import click
 import webbrowser
-import fcbyk.svc as svc_core
 
 from fcbyk.utils.network import get_private_networks
 from fcbyk.cli_support.guard import check_port
@@ -21,31 +20,18 @@ from fcbyk.cli_support.output import echo_network_urls, copy_to_clipboard
     default=80,
     help="Web server port (default: 80)",
 )
-@click.option(
-    "-D",
-    "--daemon",
-    is_flag=True,
-    help="Run server in background after setup",
-)
-@click.option(
-    "--daemon-password",
-    "password",
-    help="Access password for daemon/background mode (normally omit to be prompted)",
-    hidden=True
-)
 @click.option("-nb", "--no-browser", is_flag=True, help="Disable automatic browser opening")
-def slide(port, daemon, password, no_browser):
+def slide(port, no_browser):
     """启动 PPT 远程控制服务器"""
 
-    if not password:
-        while True:
-            password = click.prompt(
-                "Please set access password",
-                hide_input=True,
-                confirmation_prompt=True,
-            )
-            if password:
-                break
+    password = ""
+    while not password:
+        password = click.prompt(
+            "Please set access password",
+            hide_input=True,
+            confirmation_prompt=True,
+        )
+        if not password:
             click.echo(" Error: Password cannot be empty")
 
     # 端口占用检测
@@ -76,11 +62,4 @@ def slide(port, daemon, password, no_browser):
         webbrowser.open(f"http://{local_ip}:{port}")
     click.echo()
 
-    if not daemon:
-        socketio.run(app, host='0.0.0.0', port=port, allow_unsafe_werkzeug=True)
-        return
-
-    args = ["--port", str(port), "--daemon-password", password]
-    if no_browser:
-        args.append("--no-browser")
-    svc_core.start_service("slide", args)
+    socketio.run(app, host='0.0.0.0', port=port, allow_unsafe_werkzeug=True)

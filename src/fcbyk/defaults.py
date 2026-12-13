@@ -16,6 +16,5 @@ DEFAULT_CONFIG = {
     "aliases": {
         "ls": ["lansend"],
         "ppt": ["slide"],
-        "ps": ["servers"],
    } 
 }
