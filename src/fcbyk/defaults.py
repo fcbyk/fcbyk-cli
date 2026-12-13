@@ -6,13 +6,6 @@
 CONFIG_FILE = "fcbyk_config.json"
 
 DEFAULT_CONFIG = {
-    "ai": {
-        "model": "deepseek-chat",
-        "api_url": "https://api.deepseek.com/v1/chat/completions",
-        "api_key": None,
-        "stream": True,
-        "rich": False,
-    },
     "aliases": {
         "ls": ["lansend"],
         "ppt": ["slide"],
