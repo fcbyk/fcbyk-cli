@@ -7,11 +7,11 @@ from flask import jsonify, request, send_file, url_for, Response
 from fcbyk.utils import storage
 from fcbyk.utils.network import get_private_networks
 from datetime import datetime
-from .service import PickService
+from .service import PICK_DATA_FILE, PickService
 from ...web.app import create_spa
 
 # 持久化数据文件：~/.fcbyk/pick/data.json
-config_file = storage.get_path('data.json', subdir='pick')
+config_file = PICK_DATA_FILE
 SERVER_SESSION_ID = str(uuid.uuid4())
 
 default_config = {

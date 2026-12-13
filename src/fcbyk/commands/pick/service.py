@@ -7,6 +7,10 @@ from typing import Iterable, Dict, Set, List, Optional
 from fcbyk.utils import storage, files, common
 from fcbyk.cli_support import output
 
+# 持久化文件路径：~/.fcbyk/pick/
+PICK_DATA_FILE = storage.get_path('data.json', subdir='pick')
+PICK_REDEEM_CODES_FILE = storage.get_path('redeem_codes.json', subdir='pick')
+
 
 class PickService:
     """抽奖服务业务逻辑"""
@@ -16,7 +20,7 @@ class PickService:
         self.default_config = default_config
 
         # 兑换码持久化文件：~/.fcbyk/pick/redeem_codes.json
-        self.redeem_codes_file = storage.get_path('redeem_codes.json', subdir='pick')
+        self.redeem_codes_file = PICK_REDEEM_CODES_FILE
 
         # 抽奖限制模式：
         # - 旧逻辑：按 IP 限制（ip_draw_records），每个 IP 只能抽一次

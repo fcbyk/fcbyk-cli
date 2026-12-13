@@ -1,4 +1,5 @@
 import importlib
+import os
 
 
 def test_pick_help():
@@ -120,3 +121,30 @@ def test_pick_files_mode_custom_password(monkeypatch, tmp_path):
     r = CliRunner().invoke(pick_cli.pick, ["-f", str(f), "-pw", "-p", "8888"])
     assert r.exit_code == 0
     assert called["admin_password"] == "mypassword"
+
+
+def test_pick_paths_option(monkeypatch):
+    """测试 --paths 只输出持久化路径，不检查端口也不启动服务"""
+    pick_cli = importlib.import_module("fcbyk.commands.pick.cli")
+
+    called = {}
+
+    def _start(*_a, **_k):
+        called["started"] = True
+
+    def _check_port(*_a, **_k):
+        called["port_checked"] = True
+        return True
+
+    monkeypatch.setattr(pick_cli, "start_web_server", _start)
+    monkeypatch.setattr(pick_cli, "check_port", _check_port)
+
+    from click.testing import CliRunner
+
+    r = CliRunner().invoke(pick_cli.pick, ["--paths"])
+    assert r.exit_code == 0
+    assert "data.json" in r.output
+    assert "redeem_codes.json" in r.output
+    assert os.path.join("pick", "data.json") in r.output
+    assert "started" not in called
+    assert "port_checked" not in called

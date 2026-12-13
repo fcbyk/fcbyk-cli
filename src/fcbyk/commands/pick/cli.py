@@ -4,6 +4,7 @@ from fcbyk.cli_support.guard import check_port
 from fcbyk.cli_support.help import command_summary
 
 from .controller import start_web_server
+from .service import PICK_DATA_FILE, PICK_REDEEM_CODES_FILE
 
 @click.command(
     name='pick',
@@ -14,9 +15,15 @@ from .controller import start_web_server
 @click.option('--no-browser', is_flag=True, help='Do not auto-open browser in web mode')
 @click.option('--files','-f', type=click.Path(exists=True, dir_okay=True, file_okay=True, readable=True, resolve_path=True), help='Start web file picker with given file')
 @click.option('--password', '-pw', is_flag=True, default=False, help='Prompt to set admin password (default: 123456 if not set)')
+@click.option('--paths', is_flag=True, default=False, help='Show persistent data paths and exit')
 @click.pass_context
-def pick(ctx, port, no_browser, files, password):
+def pick(ctx, port, no_browser, files, password, paths):
 
+    # 查看持久化路径后直接退出，不启动服务
+    if paths:
+        click.echo('Data file: {0}'.format(PICK_DATA_FILE))
+        click.echo('Redeem codes file: {0}'.format(PICK_REDEEM_CODES_FILE))
+        return
 
     # 端口占用检测
     if not check_port(port):
